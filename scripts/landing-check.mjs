@@ -27,6 +27,7 @@ const sizes = [
   [430, 932],
   [430, 780],
   [430, 720],
+  [430, 750],
   [600, 800],
   [701, 680],
   [768, 1024],
@@ -159,6 +160,9 @@ const geometry = async (width, height, view, safeArea = false) => {
     };
   });
   report.layouts.push({ width, height, view, safeArea, ...result });
+  if (width === 430 && !safeArea) {
+    assert.equal(result.scrollHeight, height, `iPhone Pro Max ${view} fits at ${height}px`);
+  }
   assert.ok(
     result.scrollWidth <= result.viewportWidth,
     `${width}x${height} ${view} horizontal scroll`,

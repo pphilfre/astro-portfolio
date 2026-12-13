@@ -624,6 +624,11 @@ html.landing-root {
     scrollbar-gutter: auto;
   }
   .landing-page {
+    /* Let the browser handle the notch and size the grid inside the frame. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100dvh;
+    padding: var(--frame);
     --scene-base: #dc401d;
     --scene-orange: #ff681b;
     --scene-pink: #f1267d;
@@ -637,13 +642,20 @@ html.landing-root {
     --scene-violet: #641ed1;
     --scene-sun: #f88227;
   }
+  .landing-page .site-frame,
+  .landing-page .site-frame > main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
   .experience {
+    min-height: 0;
     border-radius: 24px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(clamp(294px, 84vw, 380px), 1fr) auto;
-    gap: 16px;
-    padding: 90px clamp(16px, 5.25vw, 32px) 18px;
+    grid-template-rows: auto minmax(256px, 1fr) auto;
+    gap: clamp(8px, 10dvh - 64px, 16px);
+    padding: clamp(76px, 11dvh, 90px) clamp(16px, 5.25vw, 32px)
+      clamp(10px, 5dvh - 25px, 18px);
   }
   .scene-light {
     inset: 0;
@@ -681,7 +693,7 @@ html.landing-root {
     margin-bottom: 9px;
   }
   .landing-copy h1 {
-    font-size: clamp(36px, 11.4vw, 56px);
+    font-size: clamp(36px, min(11.4vw, 5.9dvh), 56px);
     line-height: 1.05;
   }
   .landing-copy h1 span:nth-child(n + 2) {
@@ -690,11 +702,12 @@ html.landing-root {
   .landing-intro {
     font-size: 16px;
     max-width: 38ch;
-    line-height: 1.55;
-    margin-top: 15px;
+    text-wrap: pretty;
+    line-height: 1.42;
+    margin-top: clamp(9px, 5dvh - 26px, 15px);
   }
   .landing-links {
-    margin-top: 17px;
+    margin-top: clamp(11px, 5dvh - 24px, 17px);
     gap: 8px;
   }
   .landing-primary-links {
@@ -727,7 +740,7 @@ html.landing-root {
     container-type: size;
   }
   .project-card {
-    width: min(94%, calc((100cqh - 90px) / 0.86));
+    width: min(94%, calc((100cqh - 82px) / 0.86));
     left: 50%;
     top: 51%;
     border-radius: 16px;
@@ -735,11 +748,11 @@ html.landing-root {
     transform: translate(-52%, -37%) rotateY(-9deg) rotateX(4deg) rotateZ(5deg);
   }
   .project-card[data-depth='1'] {
-    transform: translate(-46%, -60%) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg)
+    transform: translate(-46%, -56%) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg)
       scale(0.89);
   }
   .project-card[data-depth='2'] {
-    transform: translate(-36%, -82%) rotateY(-9deg) rotateX(4deg) rotateZ(4deg)
+    transform: translate(-36%, -74%) rotateY(-9deg) rotateX(4deg) rotateZ(4deg)
       scale(0.78);
   }
   .project-window {
@@ -750,7 +763,7 @@ html.landing-root {
     animation: none;
   }
   .project-window-heading {
-    padding: 12px 14px;
+    padding: 9px 14px;
     gap: 9px;
   }
   .project-icon {
@@ -780,7 +793,7 @@ html.landing-root {
     aspect-ratio: 1.82;
   }
   .project-window-foot {
-    padding: 9px 14px 11px;
+    padding: 7px 12px 9px;
     font-size: 11px;
   }
   .arc-visual > img {
@@ -818,7 +831,7 @@ html.landing-root {
     gap: 12px;
   }
   .experience[data-view='list'] .project-window-heading {
-    padding: 12px 16px;
+    padding: 9px 14px;
   }
   .experience[data-view='list'] .project-window-heading h2 {
     font-size: 23px;
