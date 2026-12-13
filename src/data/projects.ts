@@ -1,4 +1,4 @@
-import markup from '../assets/markup-1.png';
+import markup from '../assets/markup-note.webp';
 import dispatch from '../assets/projects/dispatch-inbox.png';
 import dispatchReader from '../assets/projects/dispatch-reader.png';
 import waypoint from '../assets/projects/waypoint-detail.jpg';
@@ -16,7 +16,7 @@ export const projects = [
     href: '/projects/markup',
     icon: '/projects/icons/markup.svg',
     image: markup,
-    alt: 'Markup workspace with folders, note tabs and a rendered Markdown document',
+    alt: 'Markup trip note with a checklist and outline',
   },
   {
     id: 'dispatch',

@@ -3,11 +3,11 @@ export const prerender = true;
 import Layout from '../../layouts/main.astro';
 import CaseHeader from '../../components/CaseHeader.astro';
 import { Image } from 'astro:assets';
-import one from '../../assets/markup-1.png';
-import two from '../../assets/markup-2.jpg';
-import three from '../../assets/markup-3.jpg';
-import four from '../../assets/markup-4.jpg';
-import five from '../../assets/markup-5.jpg';
+import one from '../../assets/markup-note.webp';
+import two from '../../assets/markup-kanban.webp';
+import three from '../../assets/markup-pdf.webp';
+import four from '../../assets/markup-mindmap.webp';
+import five from '../../assets/markup-whiteboard.webp';
 const images = [one, two, three, four, five];
 const labels = [
   'Notes & preview',
@@ -17,11 +17,11 @@ const labels = [
   'Whiteboard',
 ];
 const descriptions = [
-  'Markup note preview with subject folders and open document tabs',
+  'Trip note in Live mode with a checklist and outline',
   'Markup Kanban board with To Do, In Progress and Done columns',
-  'Markup PDF reader with annotations and a comment sidebar',
-  'Markup mind map with connected Header, Topic and Detail nodes',
-  'Markup whiteboard with drawing tools, shapes and canvas settings',
+  'Trail guide with a highlighted passage',
+  'Day pack mind map with clothing, navigation and food branches',
+  'Whiteboard sketch of a route between a lake and mountains',
 ];
 ---
 
@@ -35,13 +35,28 @@ const descriptions = [
       description="Markdown notes, diagrams and local files."
       stack="Next.js / TypeScript / CodeMirror / Tauri"
     >
-      <a class="text-link" href="https://markup.freddiephilpot.dev">
+      <a
+        class="text-link"
+        target="_blank"
+        rel="noopener"
+        href="https://markup.freddiephilpot.dev"
+      >
         Open app ↗
       </a>
-      <a class="text-link" href="https://github.com/pphilfre/markup">
+      <a
+        class="text-link"
+        target="_blank"
+        rel="noopener"
+        href="https://github.com/pphilfre/markup"
+      >
         Source ↗
       </a>
-      <a class="text-link" href="https://github.com/pphilfre/markup/releases">
+      <a
+        class="text-link"
+        target="_blank"
+        rel="noopener"
+        href="https://github.com/pphilfre/markup/releases"
+      >
         Desktop downloads ↗
       </a>
     </CaseHeader>
@@ -152,6 +167,8 @@ const descriptions = [
           </p>
           <a
             class="text-link"
+            target="_blank"
+            rel="noopener"
             href="https://github.com/pphilfre/markup/blob/main/src/lib/db-provider.ts"
           >
             View provider selection ↗
@@ -182,6 +199,8 @@ const descriptions = [
         </p>
         <a
           class="text-link"
+          target="_blank"
+          rel="noopener"
           href="https://github.com/pphilfre/markup/blob/main/src/lib/convex-sync.tsx"
         >
           Read the sync implementation ↗

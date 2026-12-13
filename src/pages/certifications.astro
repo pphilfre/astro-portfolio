@@ -147,7 +147,17 @@ const providers = ['Cisco', 'Forage', 'Anthropic'].map((name) => ({
                 <li>
                   <div>
                     <h4>
-                      <a href={item.href}>{item.name}</a>
+                      <a
+                        href={item.href}
+                        target={
+                          item.href.startsWith('https://')
+                            ? '_blank'
+                            : undefined
+                        }
+                        rel="noopener"
+                      >
+                        {item.name}
+                      </a>
                     </h4>
                     <p>Issued {item.date}</p>
                     <details class="credential-verification">
@@ -158,6 +168,10 @@ const providers = ['Cisco', 'Forage', 'Anthropic'].map((name) => ({
                   <a
                     class="text-link credential-link"
                     href={item.href}
+                    target={
+                      item.href.startsWith('https://') ? '_blank' : undefined
+                    }
+                    rel="noopener"
                     aria-label={`View ${item.name} credential`}
                   >
                     View credential <span aria-hidden="true">↗</span>

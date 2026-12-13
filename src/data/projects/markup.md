@@ -2,11 +2,11 @@
 title: Markup
 description: Productivity-first markdown workspace focused on speed, keyboard ergonomics, and flexible document types.
 carouselImages:
-  - /projects/markup/markup-1.png
-  - /projects/markup/markup-2.jpg
-  - /projects/markup/markup-3.jpg
-  - /projects/markup/markup-4.jpg
-  - /projects/markup/markup-5.jpg
+  - /projects/markup/markup-note.webp
+  - /projects/markup/markup-kanban.webp
+  - /projects/markup/markup-pdf.webp
+  - /projects/markup/markup-mindmap.webp
+  - /projects/markup/markup-whiteboard.webp
 projects:
   - name: Markup
     repo: https://github.com/pphilfre/markup

@@ -1255,10 +1255,17 @@ main:focus {
     navigation: auto;
   }
   ::view-transition-old(root) {
-    animation-duration: 120ms;
+    animation: none;
+    mix-blend-mode: normal;
   }
   ::view-transition-new(root) {
-    animation-duration: 160ms;
+    animation: page-in 160ms ease-out both;
+    mix-blend-mode: normal;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
   }
 }
 @media (min-width: 1600px) {
@@ -1419,6 +1426,9 @@ main:focus {
   }
 }
 @media (max-width: 700px) {
+  html {
+    scrollbar-gutter: auto;
+  }
   .wrap {
     width: calc(100% - 40px);
   }
@@ -1652,20 +1662,24 @@ main:focus {
     font-size: 48px;
   }
   .page-heading > p {
-    font-size: 18px;
+    margin-top: 16px;
+    font-size: 17px;
   }
   .quiet-link {
     display: block;
     margin-top: 40px;
   }
   .case-heading h1 {
-    font-size: 64px;
+    font-size: clamp(40px, 13vw, 64px);
+    overflow-wrap: anywhere;
   }
   .case-heading {
     padding-bottom: 28px;
   }
   .case-description {
-    font-size: 25px;
+    font-size: clamp(20px, 5.6vw, 25px);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
   .case-meta {
     margin-top: 24px;
@@ -1675,10 +1689,13 @@ main:focus {
     gap: 8px 20px;
   }
   .link-group .text-link {
-    font-size: 13px;
+    font-size: 15px;
+    padding-block: 10px;
   }
   .back-link {
-    margin-bottom: 18px;
+    font-size: 16px;
+    padding-block: 10px;
+    margin-bottom: 12px;
   }
   .glyph-feature {
     grid-template-columns: 1fr;
@@ -1845,7 +1862,7 @@ main:focus {
     gap: 48px;
   }
   .contact-email {
-    font-size: 23px;
+    font-size: clamp(18px, 6vw, 23px);
     margin-bottom: 22px;
   }
   .contact-grid > div > p {
@@ -2152,8 +2169,11 @@ option {
     width: 28px;
     height: 28px;
   }
+  .page-heading {
+    padding-bottom: 28px;
+  }
   .page-heading h1 {
-    font-size: 44px;
+    font-size: clamp(36px, 11vw, 44px);
   }
   .credential-row {
     grid-template-columns: 40px minmax(0, 1fr);

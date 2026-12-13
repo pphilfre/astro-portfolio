@@ -12,7 +12,7 @@ declare global {
           'expired-callback': () => void;
           'error-callback': () => void;
           theme: 'light' | 'dark';
-          size: 'flexible';
+          size: 'flexible' | 'compact';
         },
       ) => string;
       reset: (id: string) => void;
@@ -95,7 +95,7 @@ export function ContactForm({
         widget.current = window.turnstile.render(slot.current, {
           sitekey: turnstileSiteKey,
           theme,
-          size: 'flexible',
+          size: slot.current.clientWidth < 300 ? 'compact' : 'flexible',
           callback: (value) => {
             if (!stopped) {
               window.clearTimeout(deadline);

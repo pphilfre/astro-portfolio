@@ -70,6 +70,11 @@ const jsonLd = JSON.stringify(
     />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101010" />
+    <style is:inline>
+      html {
+        background: #101010;
+      }
+    </style>
     <!-- Opt in before external stylesheets load to keep document transitions stable. -->
     <style is:inline media="(prefers-reduced-motion: no-preference)">
       @view-transition {
@@ -143,7 +148,13 @@ const jsonLd = JSON.stringify(
           </a>
           <div class="footer-links">
             <a href="mailto:contact@freddiephilpot.dev">Email</a>
-            <a href="https://github.com/pphilfre">GitHub</a>
+            <a
+              target="_blank"
+              rel="noopener"
+              href="https://github.com/pphilfre"
+            >
+              GitHub
+            </a>
             <a href="/cv.pdf">
               CV <span class="sr-only">(PDF)</span>
             </a>

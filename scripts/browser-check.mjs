@@ -115,6 +115,18 @@ try {
           .map((el) => el.textContent.slice(0, 70)),
       }));
       report.checks.push({ route, width, ...geometry });
+      if (route.startsWith('/projects/')) {
+        assert.ok(
+          await page
+            .locator('.case-title')
+            .evaluateAll((titles) =>
+              titles.every(
+                (title) => title.scrollWidth <= title.clientWidth + 1,
+              ),
+            ),
+          `${route} title clipped at ${width}px`,
+        );
+      }
       assert.ok(
         geometry.content <= geometry.viewport,
         route + ' overflows at ' + width,
@@ -228,7 +240,7 @@ try {
   }
   assert.deepEqual(headerStates[1], headerStates[0]);
   assert.deepEqual(headerStates[2], headerStates[0]);
-  // Menu utilities remain available across navigation, with home-only warmth.
+  // Menu utilities and the active page underline persist across navigation.
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ['/', '/projects', '/about']) {
     await page.goto(base + route);
@@ -255,9 +267,9 @@ try {
         'none',
       );
       const highlight = await page
-        .locator('.menu-pages a[aria-current]')
-        .evaluate((el) => getComputedStyle(el).backgroundImage);
-      assert.equal(highlight.includes('linear-gradient'), route === '/');
+        .locator('.menu-pages a[aria-current] .nav-label')
+        .evaluate((el) => getComputedStyle(el).textDecorationLine);
+      assert.equal(highlight, 'underline');
       const result = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
         .analyze();
@@ -475,7 +487,6 @@ try {
     'API rejects malformed, incorrectly typed and oversized requests',
   );
   // Stub CAPTCHA and email transport to test form UX without external effects.
-  await context.unroute(/challenges\.cloudflare\.com|posthog\.com/);
   await context.route(/challenges\.cloudflare\.com/, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -488,7 +499,12 @@ try {
       body: JSON.stringify({ success: true }),
     }),
   );
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(base + '/contact', { waitUntil: 'networkidle' });
+  // The contact island hydrates only when it enters the viewport.
+  await page.locator('.contact-form').scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => window.testCaptcha);
+  assert.equal(await page.evaluate(() => window.testCaptcha.size), 'compact');
   await page.locator('#name').fill('Local browser test');
   await page.locator('#email').fill('test@example.com');
   await page

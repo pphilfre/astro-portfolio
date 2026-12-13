@@ -84,7 +84,7 @@ const robots = await fs.readFile(path.join(root, 'robots.txt'), 'utf8');
 assert.match(robots, /Allow: \//);
 assert.match(robots, /Sitemap: https:\/\/freddiephilpot.dev\/sitemap.xml/);
 const home = await fs.readFile(path.join(root, 'index.html'), 'utf8');
-assert.match(home, /26 October 2026/);
+assert.doesNotMatch(home, /26 October 2026/);
 assert.match(sitemap, /<lastmod>2026-10-26/);
 const llms = await fs.readFile(path.join(root, 'llms.txt'), 'utf8');
 assert.match(llms, /^# Freddie Philpot/);

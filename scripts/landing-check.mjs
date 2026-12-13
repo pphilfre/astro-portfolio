@@ -28,6 +28,7 @@ const sizes = [
   [430, 780],
   [430, 720],
   [600, 800],
+  [701, 680],
   [768, 1024],
   [1024, 768],
   [900, 800],
@@ -95,6 +96,10 @@ const geometry = async (width, height, view, safeArea = false) => {
           overlaps.push([elements[i].textContent, elements[j].textContent]);
       }
     const copy = rect(document.querySelector('.landing-copy'));
+    // Include the buttons themselves if their flex row exceeds the copy column.
+    for (const link of document.querySelectorAll('.landing-links a')) {
+      copy.right = Math.max(copy.right, rect(link).right);
+    }
     const footer = rect(document.querySelector('.landing-footer'));
     const cardRects = [...document.querySelectorAll('.project-card')].map(
       (e) => ({ name: e.dataset.projectName, ...rect(e) }),
@@ -106,10 +111,9 @@ const geometry = async (width, height, view, safeArea = false) => {
           Math.min(copy.bottom, r.bottom) - Math.max(copy.top, r.top) > 10,
       )
       .map((r) => r.name);
-    const footerCardOverlap =
-      innerWidth <= 700
-        ? cardRects.filter((r) => r.bottom > footer.top + 1).map((r) => r.name)
-        : [];
+    const footerCardOverlap = cardRects
+      .filter((r) => r.bottom > footer.top + 1)
+      .map((r) => r.name);
     const mobileButtons =
       innerWidth <= 700
         ? [...document.querySelectorAll('.deck-actions button')]
@@ -159,11 +163,25 @@ const geometry = async (width, height, view, safeArea = false) => {
     result.scrollWidth <= result.viewportWidth,
     `${width}x${height} ${view} horizontal scroll`,
   );
-  assert.equal(
-    result.scrollHeight,
-    height,
-    `${width}x${height} ${view} vertical scroll`,
-  );
+  if (width > 700 && height > 680) {
+    assert.equal(result.scrollHeight, height, 'Desktop fits the viewport');
+  } else {
+    const reachable = await page.evaluate(() => {
+      const root = document.scrollingElement;
+      root.scrollTo({ top: root.scrollHeight, behavior: 'instant' });
+      const bottom = document
+        .querySelector('.landing-footer')
+        .getBoundingClientRect().bottom;
+      root.scrollTo({ top: 0, behavior: 'instant' });
+      return (
+        bottom <= innerHeight && getComputedStyle(root).overflowY !== 'hidden'
+      );
+    });
+    assert.ok(
+      reachable,
+      `${width}x${height} ${view} project controls reachable`,
+    );
+  }
   for (const key of [
     'outside',
     'overlaps',
@@ -350,7 +368,7 @@ try {
     '0',
   );
   await setView('list');
-  await page.waitForTimeout(450);
+  await page.locator('[data-project-next]').waitFor({ state: 'hidden' });
   assert.equal(await page.locator('[data-project-next]').isVisible(), false);
   assert.equal(await page.locator('.project-tabs').isVisible(), false);
   assert.ok(await page.locator('[data-view-toggle]').isVisible());

@@ -118,7 +118,7 @@ html.landing-root {
   margin-bottom: 22px;
 }
 .landing-copy h1 {
-  font-size: clamp(62px, 6.6vw, 108px);
+  font-size: clamp(62px, 6.6vw, min(11.5svh, 108px));
   font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 0.99;
@@ -215,7 +215,7 @@ html.landing-root {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(46vw, 75dvh, 820px);
+  width: min(46vw, max(360px, 100svh - 280px), 820px);
   color: #fffaf5;
   border-radius: 22px;
   transform: translate(-56%, -40%) rotateY(-15deg) rotateX(5deg) rotateZ(7deg);
@@ -381,16 +381,6 @@ html.landing-root {
   align-items: center;
   gap: 20px;
 }
-.landing-update {
-  margin-right: auto;
-  font-size: 12px;
-  color: var(--canvas-text);
-}
-@media (max-width: 700px) {
-  .landing-update {
-    display: none;
-  }
-}
 .project-tabs {
   display: flex;
   gap: 22px;
@@ -429,6 +419,10 @@ html.landing-root {
 }
 .deck-actions button:hover {
   background: #521b2470;
+}
+[data-view-toggle][aria-pressed='true'] .list-icon,
+[data-view-toggle][aria-pressed='false'] .stack-icon {
+  display: none;
 }
 .deck-actions svg {
   width: 19px;
@@ -501,6 +495,33 @@ html.landing-root {
   animation: none;
   box-shadow: none;
 }
+@media (min-width: 1151px) {
+  .landing-copy {
+    left: clamp(6%, 10vw - 48px, 11%);
+    max-width: 32vw;
+  }
+  .landing-copy h1 {
+    font-size: clamp(76px, 7.25vw, min(12svh, 148px));
+  }
+  .landing-intro {
+    max-width: 23em;
+    font-size: clamp(17px, 1.32vw, 24px);
+    text-wrap: balance;
+  }
+  .landing-links a {
+    font-size: clamp(14px, 1vw, 18px);
+    height: clamp(50px, 3.6vw, 62px);
+    border-radius: 999px;
+  }
+  .landing-primary-links a {
+    padding-inline: 1.55em;
+  }
+}
+@media (min-width: 1351px) {
+  .social-link {
+    padding-inline: 1.2em;
+  }
+}
 @media (max-width: 1350px) {
   .social-link span {
     display: none;
@@ -528,7 +549,7 @@ html.landing-root {
     inset: 25% 5% 20% 49%;
   }
   .project-card {
-    width: min(44vw, 65dvh);
+    width: min(44vw, max(340px, 100svh - 260px));
   }
   .project-window-heading {
     padding: 16px;
@@ -566,7 +587,42 @@ html.landing-root {
     display: none;
   }
 }
+@media (min-width: 701px) and (max-width: 950px) {
+  .landing-primary-links {
+    width: 100%;
+    gap: 8px;
+  }
+  .landing-primary-links a {
+    flex: 1;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+}
+@media (min-width: 701px) and (max-width: 799px) {
+  .landing-primary-links svg {
+    display: none;
+  }
+}
+/* Short screens can scroll without shrinking the copy or the project controls. */
+@media (max-width: 700px), (max-height: 680px) {
+  html.landing-root,
+  .landing-page {
+    height: auto;
+    overflow: visible;
+  }
+  .landing-page .site-frame,
+  .landing-page .site-frame > main {
+    height: auto;
+  }
+  .experience {
+    height: auto;
+    min-height: max(648px, calc(100svh - 2 * var(--frame)));
+  }
+}
 @media (max-width: 700px) {
+  html.landing-root {
+    scrollbar-gutter: auto;
+  }
   .landing-page {
     --scene-base: #dc401d;
     --scene-orange: #ff681b;
@@ -585,9 +641,9 @@ html.landing-root {
     border-radius: 24px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(clamp(294px, 84vw, 380px), 1fr) auto;
     gap: 16px;
-    padding: 90px 7% 20px;
+    padding: 90px clamp(16px, 5.25vw, 32px) 18px;
   }
   .scene-light {
     inset: 0;
@@ -605,7 +661,13 @@ html.landing-root {
     opacity: 0.25;
   }
   .experience::before {
-    background: linear-gradient(180deg, #57132150, transparent 60%);
+    background: linear-gradient(
+      180deg,
+      #46101d88,
+      #53102355 43%,
+      transparent 72%,
+      #320e3080
+    );
   }
   .landing-copy {
     position: relative;
@@ -619,18 +681,15 @@ html.landing-root {
     margin-bottom: 9px;
   }
   .landing-copy h1 {
-    font-size: clamp(36px, 9.8vw, 57px);
+    font-size: clamp(36px, 11.4vw, 56px);
     line-height: 1.05;
   }
   .landing-copy h1 span:nth-child(n + 2) {
     display: inline;
   }
-  .landing-copy h1 span:nth-child(2)::after {
-    content: ' ';
-  }
   .landing-intro {
-    font-size: 12px;
-    max-width: 330px;
+    font-size: 16px;
+    max-width: 38ch;
     line-height: 1.55;
     margin-top: 15px;
   }
@@ -644,22 +703,18 @@ html.landing-root {
   }
   .landing-primary-links a {
     flex: 1;
-    padding-inline: 8px;
-    font-size: 11px;
+    padding-inline: 6px;
+    font-size: clamp(12px, 3.5vw, 15px);
     gap: 6px;
   }
   .landing-social-links {
     gap: 8px;
   }
   .landing-links a {
-    height: 42px;
-  }
-  .work-link {
-    font-size: 11px;
-    padding-inline: 16px;
+    height: 46px;
   }
   .social-link {
-    width: 42px;
+    width: 46px;
   }
   .project-deck {
     position: relative;
@@ -672,7 +727,7 @@ html.landing-root {
     container-type: size;
   }
   .project-card {
-    width: min(100%, max(140px, calc((100cqh - 100px) / 0.86)));
+    width: min(94%, calc((100cqh - 90px) / 0.86));
     left: 50%;
     top: 51%;
     border-radius: 16px;
@@ -708,12 +763,8 @@ html.landing-root {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .project-window-heading p {
-    font-size: 9px;
-    margin-top: 3px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .experience[data-view='stack'] .project-window-heading p {
+    display: none;
   }
   .project-open {
     width: 30px;
@@ -730,7 +781,7 @@ html.landing-root {
   }
   .project-window-foot {
     padding: 9px 14px 11px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .arc-visual > img {
     border-width: 2px;
@@ -746,10 +797,11 @@ html.landing-root {
     gap: 8px;
   }
   .project-tabs {
-    gap: 17px;
+    gap: clamp(6px, 2vw, 16px);
   }
   .project-tabs button {
-    font-size: 12px;
+    padding-inline: 1px;
+    font-size: clamp(12px, 3.5vw, 15px);
   }
   .deck-actions {
     gap: 4px;
@@ -771,155 +823,28 @@ html.landing-root {
   .experience[data-view='list'] .project-window-heading h2 {
     font-size: 23px;
   }
-  .experience[data-view='list'] .project-window-heading p {
-    font-size: 11px;
-  }
   .experience[data-view='list'] .project-card {
     width: 100%;
     height: auto;
-    flex: 1;
-    min-height: 0;
-  }
-}
-@media (max-width: 700px) and (min-height: 701px) and (max-height: 800px) {
-  .landing-role {
-    display: none;
-  }
-  .landing-links {
-    margin-top: 14px;
-  }
-}
-@media (max-width: 700px) and (max-height: 700px) {
-  .experience {
-    padding-block: 85px 13px;
-    gap: 14px;
-  }
-  .landing-copy {
-    top: auto;
-  }
-  .landing-role {
-    margin-bottom: 9px;
-  }
-  .landing-copy h1 {
-    font-size: 34px;
-  }
-  .landing-intro {
-    margin-top: 10px;
-    font-size: 11px;
-  }
-  .landing-links {
-    margin-top: 12px;
-  }
-  .project-window-heading {
-    padding: 9px 12px;
-  }
-  .project-card {
-    width: min(100%, max(120px, calc((100cqh - 70px) / 0.85)));
-    transform: translate(-52%, -45%) rotateY(-9deg) rotateX(4deg) rotateZ(5deg);
-  }
-  .project-card[data-depth='1'] {
-    transform: translate(-46%, -52%) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg)
-      scale(0.89);
-  }
-  .project-card[data-depth='2'] {
-    transform: translate(-36%, -64%) rotateY(-9deg) rotateX(4deg) rotateZ(4deg)
-      scale(0.78);
-  }
-  .project-icon {
-    width: 25px;
-    height: 25px;
-    border-radius: 7px;
-  }
-  .project-window-heading h2 {
-    font-size: 17px;
-  }
-  .project-window-heading p {
-    display: none;
-  }
-  .project-window-foot {
-    padding: 8px 12px;
-  }
-  .project-open {
-    width: 26px;
-    height: 26px;
-  }
-  .project-tabs {
-    gap: 12px;
-  }
-  .experience[data-view='list'] .project-window-heading {
-    padding: 12px 16px;
-  }
-  .experience[data-view='list'] .project-window-heading h2 {
-    font-size: 19px;
   }
   .experience[data-view='list'] .project-window-heading p {
-    font-size: 9px;
+    font-size: 13px;
   }
 }
-@media (max-height: 600px) and (min-width: 701px) {
-  .landing-copy {
-    top: 54%;
-  }
-  .landing-role {
-    font-size: 10px;
-    margin-bottom: 12px;
-  }
-  .landing-copy h1 {
-    font-size: clamp(37px, 5vw, 55px);
-  }
-  .landing-intro {
-    font-size: 11px;
-    line-height: 1.4;
-    margin-top: 14px;
-    max-width: 270px;
-  }
-  .landing-links {
-    margin-top: 14px;
-  }
-  .landing-links a {
-    height: 36px;
-    font-size: 10px;
-  }
-  .social-link {
-    width: 36px;
-  }
-  .project-deck {
-    inset-block: 23% 19%;
-  }
-  .project-card {
-    width: min(43vw, 75dvh);
-  }
-  .project-window-heading {
-    padding: 12px;
-  }
-  .project-icon {
-    width: 26px;
-    height: 26px;
-  }
-  .project-window-heading h2 {
-    font-size: 19px;
-  }
-  .project-window-heading p {
+@media (max-width: 359px) {
+  .landing-primary-links svg {
     display: none;
   }
-  .project-window-foot {
-    font-size: 8px;
-    padding: 9px 12px;
+  .project-browser {
+    flex-direction: column;
+    gap: 4px;
   }
-  .landing-footer {
-    bottom: 12px;
+  .project-tabs {
+    width: 100%;
+    justify-content: space-around;
   }
-  .experience[data-view='list'] .project-deck {
-    inset-block: 24% 20%;
-  }
-  .experience[data-view='list'] .deck-perspective {
-    gap: 10px;
-  }
-  .experience[data-view='list'] .project-window-heading {
-    padding: 12px;
-  }
-  .experience[data-view='list'] .project-window-heading h2 {
-    font-size: 19px;
+  .project-tabs button {
+    font-size: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -965,26 +890,6 @@ html.landing-root {
       scale(0.74);
   }
 }
-@media (max-width: 700px) and (max-height: 700px) {
-  .landing-role {
-    display: none;
-  }
-}
-@media (min-width: 500px) and (max-width: 700px) {
-  .landing-copy h1 {
-    font-size: 44px;
-  }
-}
-@media (max-width: 360px) {
-  .project-tabs {
-    gap: 4px;
-  }
-  .project-tabs button {
-    font-size: 11px;
-    padding-inline: 0;
-  }
-}
-
 .project-tabs,
 [data-project-next] {
   transition:

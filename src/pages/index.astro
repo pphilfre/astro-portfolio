@@ -7,10 +7,9 @@ import '../styles/landing.css';
 const projects = collection.slice(0, 3);
 // The deck is limited by viewport height as well as width, especially on phones.
 const previewSizes = [
-  '(max-width: 700px) and (max-height: 700px) min(70vw, max(100px, calc(118dvh - 610px)))',
-  '(max-width: 700px) min(70vw, max(140px, calc(116dvh - 650px)))',
-  '(max-width: 1150px) min(calc(44vw - 26px), calc(65dvh - 26px))',
-  'min(calc(46vw - 42px), calc(75dvh - 42px), 778px)',
+  '(max-width: 700px) min(76vw, 320px)',
+  '(max-width: 1150px) min(calc(44vw - 26px), max(314px, calc(100svh - 286px)))',
+  'min(calc(46vw - 42px), max(318px, calc(100svh - 322px)), 778px)',
 ].join(', ');
 ---
 
@@ -30,8 +29,7 @@ const previewSizes = [
     <div class="landing-copy">
       <h1>
         <span>Curiosity,</span>
-        <span>put into</span>
-        <span>practice.</span>
+        <span>put into</span> <span>practice.</span>
       </h1>
       <p class="landing-intro">
         I’m Freddie Philpot. I build web and iOS apps and explore Linux, DNS and
@@ -55,6 +53,8 @@ const previewSizes = [
         <div class="landing-social-links">
           <a
             class="social-link"
+            target="_blank"
+            rel="noopener"
             href="https://github.com/pphilfre"
             aria-label="GitHub"
           >
@@ -65,6 +65,8 @@ const previewSizes = [
           </a>
           <a
             class="social-link"
+            target="_blank"
+            rel="noopener"
             href="https://linkedin.com/in/freddiephilpot"
             aria-label="LinkedIn"
           >
@@ -166,9 +168,6 @@ const previewSizes = [
       </div>
     </div>
     <footer class="landing-footer">
-      <a class="landing-update" href="/projects/portfolio">
-        Updated <time datetime="2026-10-26">26 October 2026</time>
-      </a>
       <div class="project-browser">
         <div class="project-tabs" role="group" aria-label="Choose a project">
           {projects.map((project, index) => (
@@ -194,7 +193,14 @@ const previewSizes = [
             aria-pressed="false"
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M8 6h12M8 12h12M8 18h12M3 6h1M3 12h1M3 18h1" />
+              <path
+                class="list-icon"
+                d="M8 6h12M8 12h12M8 18h12M3 6h1M3 12h1M3 18h1"
+              />
+              <path
+                class="stack-icon"
+                d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"
+              />
             </svg>
           </button>
         </div>

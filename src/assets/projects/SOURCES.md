@@ -21,3 +21,5 @@ Updated 26 October 2026:
 - Dispatch's portfolio identifier (`public/projects/icons/dispatch.svg`) is a hand-authored envelope symbol using the app's documented plum (`#705267`) and paper (`#FAF9F6`) colours. The app repository has no AppIcon asset; this symbol identifies its portfolio links rather than claiming to be an extracted app icon.
 - Personal Portfolio: `portfolio.jpg` is a fresh, unaltered 1920 × 1080 capture of the local home page after the content, navigation and project-icon updates. The development toolbar is hidden for the capture.
 - Social preview: `public/social.png` is rendered from `scripts/social-preview.html`, with the old development and cybersecurity title removed.
+
+The five Markup screenshots come from https://home.markup.freddiephilpot.dev/previews/ (note, kanban, pdf, mindmap and whiteboard). The portfolio screenshot shows the refreshed home page at 1920 × 1080 in dark mode.

@@ -109,7 +109,7 @@ body {
 .site-frame .site-header .menu-pages a[aria-current='page']::before {
   display: none;
 }
-.site-frame .site-header .desktop-nav a[aria-current='page'],
+/* The desktop marker moves between links without changing their widths. */
 .site-frame .site-header .menu-pages a[aria-current='page'] {
   background: transparent;
   color: inherit;
@@ -290,6 +290,7 @@ body {
 .site-header .menu-scroll {
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .site-frame .site-header .menu-pages a {
   position: relative;
@@ -314,6 +315,7 @@ body {
 }
 .site-frame .site-header .mobile-menu nav .menu-utilities a {
   display: flex;
+  min-height: 44px;
   justify-content: space-between;
   align-items: center;
   gap: 14px;
