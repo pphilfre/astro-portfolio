@@ -65,7 +65,7 @@ export const projects = [
     description: 'Linux, networking, DNS & monitoring',
     type: 'Infrastructure & cybersecurity',
     href: '/projects/homelab',
-    icon: null,
+    icon: '/projects/icons/homelab.svg',
     image: homelab,
     alt: 'Home Lab service overview: Proxmox and Pi-hole at home; Oracle Cloud, Linux, Docker Compose and Traefik in the cloud; Tailscale remote access; Wazuh, Prometheus and Grafana monitoring',
   },

@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#244cdb"/><text x="7" y="46" fill="white" font-family="Arial,sans-serif" font-size="43" letter-spacing="-5">fp.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#244cdb"/><path fill="white" fill-rule="evenodd" d="M10 49V23q0-13 16-12v8q-7-1-7 5h7v7h-7v18zm19 7V22h8v3q3-4 9-4c16 0 16 29 0 29q-6 0-9-4v10zm8-21c0 10 13 10 13 0 0-9-13-9-13 0"/></svg>

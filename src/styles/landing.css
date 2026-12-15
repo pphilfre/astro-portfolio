@@ -183,22 +183,22 @@ html.landing-root {
   stroke: currentColor;
   stroke-width: 1.6;
 }
-.social-link {
+.landing-social-links .social-link {
   padding-inline: 15px;
   background: #49121750;
 }
-.social-link svg {
+.landing-social-links .social-link svg {
   width: 18px;
   height: 18px;
   fill: currentColor;
   flex-shrink: 0;
 }
-.social-link[aria-label='Email Freddie'] svg {
+.landing-social-links .social-link[aria-label='Email Freddie'] svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
 }
-.social-link:hover {
+.landing-social-links .social-link:hover {
   background: #49121775;
   transform: translateY(-2px);
 }
@@ -252,7 +252,6 @@ html.landing-root {
   transform: translate(-62%, -25%) rotateY(-12deg) rotateX(5deg) rotateZ(9deg)
     scale(1.03);
 }
-.experience[data-view='list'] .project-card[data-offstage],
 .project-tabs button[hidden] {
   display: none;
 }
@@ -544,15 +543,15 @@ html.landing-root {
   }
 }
 @media (min-width: 1351px) {
-  .social-link {
+  .landing-social-links .social-link {
     padding-inline: 1.2em;
   }
 }
 @media (max-width: 1350px) {
-  .social-link span {
+  .landing-social-links .social-link span {
     display: none;
   }
-  .social-link {
+  .landing-social-links .social-link {
     width: 46px;
     padding: 0;
   }
@@ -714,15 +713,18 @@ html.landing-root {
     max-width: none;
     transform: none;
   }
+  .site-frame .experience-header .brand > span:last-child {
+    display: none;
+  }
   .landing-role {
     font-size: 11px;
     margin-bottom: 9px;
   }
   .landing-copy h1 {
-    font-size: clamp(36px, min(11.4vw, 5.9dvh), 56px);
+    font-size: clamp(36px, min(10.8vw, 5.9dvh), 56px);
     line-height: 1.05;
   }
-  .landing-copy h1 span:nth-child(n + 2) {
+  .landing-copy h1 span {
     display: inline;
   }
   .landing-intro {
@@ -747,12 +749,12 @@ html.landing-root {
     gap: 6px;
   }
   .landing-social-links {
-    gap: 8px;
+    display: none;
   }
   .landing-links a {
     height: 46px;
   }
-  .social-link {
+  .landing-social-links .social-link {
     width: 46px;
   }
   .project-deck {
@@ -760,13 +762,13 @@ html.landing-root {
     inset: auto;
     min-height: 0;
     height: 100%;
-    max-height: 380px;
+    max-height: 420px;
     align-self: center;
     perspective: 1400px;
     container-type: size;
   }
   .project-card {
-    width: min(94%, calc((100cqh - 82px) / 0.86));
+    width: min(91%, calc((100cqh - 82px) / 0.86));
     left: 50%;
     top: 51%;
     border-radius: 16px;
@@ -949,4 +951,114 @@ html.landing-root {
     transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
     filter 280ms ease,
     visibility 0s 380ms;
+}
+
+.experience[data-view='list'] .deck-perspective {
+  justify-content: safe center;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y pinch-zoom;
+  overflow-y: auto;
+  gap: 8px;
+  padding: 4px;
+}
+.experience[data-view='list'] .project-card {
+  flex: none;
+  transition: none;
+}
+.experience[data-view='list'] .project-window {
+  display: block;
+  box-shadow: none;
+  background: #231b23e8;
+  border-radius: 14px;
+}
+.experience[data-view='list'] .project-window-heading {
+  padding: 10px 16px;
+  min-height: clamp(54px, 8vh, 84px);
+}
+.experience[data-view='list'] .project-window-heading h2 {
+  font-size: clamp(18px, 2vw, 24px);
+}
+.experience[data-view='list'] .project-visual {
+  display: none;
+}
+.experience[data-view='list'] .project-open {
+  display: grid;
+  margin-left: auto;
+}
+.experience[data-view='list'] .project-icon {
+  width: 36px;
+  height: 36px;
+}
+.experience[data-view='list'] .project-card:hover .project-window {
+  background: #422c42;
+}
+@media (max-width: 700px) {
+  .experience[data-view='list'] {
+    grid-template-rows: auto minmax(190px, 1fr) auto;
+  }
+  .experience[data-view='list'] .project-deck {
+    max-height: none;
+  }
+  .experience[data-view='list'] .project-window-heading {
+    min-height: 54px;
+    padding: 6px 10px;
+  }
+  .experience[data-view='list'] .project-window-heading p {
+    font-size: 12px;
+    line-height: 1.25;
+  }
+  .experience[data-view='list'] .project-browser {
+    justify-content: flex-end;
+  }
+  .experience[data-view='list'] .project-tabs,
+  .experience[data-view='list'] [data-project-next] {
+    display: none;
+  }
+  .experience[data-view='list'] .project-browser:before {
+    content: 'All projects';
+    font-size: 20px;
+    margin-right: auto;
+  }
+  .project-tabs {
+    flex: 1;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+  .project-tabs button {
+    font-size: clamp(12px, 3.5vw, 16px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .project-browser {
+    gap: clamp(10px, 6vw, 34px);
+  }
+  .deck-actions {
+    gap: 8px;
+  }
+  .deck-actions button {
+    width: clamp(44px, 11.6vw, 52px);
+    height: clamp(44px, 11.6vw, 52px);
+  }
+  @media (min-height: 760px) {
+    .experience {
+      padding-top: clamp(94px, 12dvh, 124px);
+    }
+    .landing-intro {
+      margin-top: clamp(18px, 2.6dvh, 28px);
+      font-size: clamp(16px, 4.2vw, 19px);
+      line-height: 1.55;
+      text-wrap: balance;
+    }
+    .landing-links {
+      margin-top: clamp(20px, 3.2dvh, 32px);
+    }
+    .landing-primary-links {
+      gap: 12px;
+    }
+    .landing-primary-links a {
+      height: 52px;
+      font-size: clamp(13px, 3.7vw, 16px);
+    }
+  }
 }

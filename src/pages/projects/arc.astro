@@ -1,4 +1,5 @@
 ---
+import NextProject from '../../components/NextProject.astro';
 export const prerender = true;
 import Layout from '../../layouts/main.astro';
 import CaseHeader from '../../components/CaseHeader.astro';
@@ -82,12 +83,7 @@ import directions from '../../assets/projects/arc-directions.png';
         </a>
       </div>
     </section>
-    <a class="next-project" href="/projects/markup">
-      <span>Next project</span>
-      <strong>
-        Markup <span aria-hidden="true">↗</span>
-      </strong>
-    </a>
+    <NextProject id="markup" />
   </article>
 </Layout>
 <style>

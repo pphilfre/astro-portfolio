@@ -7,6 +7,7 @@ import sentry from '@sentry/astro';
 export default defineConfig({
   site: 'https://freddiephilpot.dev',
   output: 'server',
+  devToolbar: { enabled: false },
   compressHTML: true,
   security: {
     csp: {

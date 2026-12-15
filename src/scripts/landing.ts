@@ -23,12 +23,13 @@ if (scene) {
     cards.forEach((card, i) => {
       const depth = (i - selected + cards.length) % cards.length;
       card.dataset.depth = String(depth);
-      card.toggleAttribute('data-offstage', depth >= 3);
+      const list = scene.dataset.view === 'list';
+      card.toggleAttribute('data-offstage', !list && depth >= 3);
       card.toggleAttribute('data-before', depth === cards.length - 1);
-      card.inert = depth >= 3;
-      card.style.order = String(depth);
+      card.inert = !list && depth >= 3;
+      card.style.order = String(list ? i : depth);
       const button = switches[i];
-      button.hidden = card.inert;
+      button.hidden = depth >= 3;
       button.style.order = String(depth);
       button.setAttribute('aria-pressed', String(i === selected));
       card.setAttribute(

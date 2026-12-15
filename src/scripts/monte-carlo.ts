@@ -185,7 +185,8 @@ function stop() {
 }
 function tick(now: number) {
   fraction +=
-    ((Math.min(80, now - last) * target()) / 12000) * Number(choice('speed'));
+    ((Math.max(0, Math.min(80, now - last)) * target()) / 12000) *
+    Number(choice('speed'));
   last = now;
   const batch = Math.floor(fraction);
   fraction -= batch;

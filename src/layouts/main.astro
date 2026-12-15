@@ -1,4 +1,5 @@
 ---
+import SocialLinks from '../components/SocialLinks.astro';
 import '../styles/global.css';
 import '../styles/field-motion.css';
 import Analytics from '../components/Analytics.astro';
@@ -64,12 +65,7 @@ const jsonLd = JSON.stringify(
 <html lang="en-GB" class:list={{ 'landing-root': landing }}>
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content={landing
-        ? 'width=device-width, initial-scale=1'
-        : 'width=device-width, initial-scale=1, viewport-fit=cover'}
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#101010" />
     <style is:inline>
@@ -86,8 +82,13 @@ const jsonLd = JSON.stringify(
     <title>{finalTitle}</title>
     <meta name="author" content="Freddie Philpot" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png?v=2"
+    />
     <link
       rel="preload"
       href={fontUrl}
@@ -144,38 +145,11 @@ const jsonLd = JSON.stringify(
         <slot />
       </main>
       {!landing && (
-        <footer class="site-footer wrap">
-          <a class="footer-name" href="/">
-            Freddie Philpot
-          </a>
-          <div class="footer-links">
-            <a href="mailto:contact@freddiephilpot.dev">Email</a>
-            <a
-              target="_blank"
-              rel="noopener"
-              href="https://github.com/pphilfre"
-            >
-              GitHub
-            </a>
-            <a href="/cv.pdf">
-              CV <span class="sr-only">(PDF)</span>
-            </a>
-          </div>
-          {modified && (
-            <p class="content-updated">
-              Content updated{' '}
-              <time datetime={modified}>
-                {new Date(
-                  modified + (modified.includes('T') ? '' : 'T12:00:00Z'),
-                ).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                  timeZone: 'Europe/London',
-                })}
-              </time>
-            </p>
-          )}
+        <footer id="footer" class="site-footer">
+          <a class="signature" href="/">Freddie Philpot</a>
+          <nav aria-label="Social links">
+            <SocialLinks />
+          </nav>
         </footer>
       )}
     </div>
