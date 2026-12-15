@@ -16,17 +16,27 @@ if (scene) {
   let pointerInput = false;
   let ignoreClickUntil = 0;
   const select = (index: number, announce = true) => {
+    const focusedSwitch = switches.includes(
+      document.activeElement as HTMLButtonElement,
+    );
     selected = (index + cards.length) % cards.length;
     cards.forEach((card, i) => {
-      card.dataset.depth = String((i - selected + cards.length) % cards.length);
+      const depth = (i - selected + cards.length) % cards.length;
+      card.dataset.depth = String(depth);
+      card.toggleAttribute('data-offstage', depth >= 3);
+      card.toggleAttribute('data-before', depth === cards.length - 1);
+      card.inert = depth >= 3;
+      card.style.order = String(depth);
+      const button = switches[i];
+      button.hidden = card.inert;
+      button.style.order = String(depth);
+      button.setAttribute('aria-pressed', String(i === selected));
       card.setAttribute(
         'aria-label',
         `${scene.dataset.view === 'list' || i === selected ? 'Open' : 'Show'} ${card.dataset.projectName} project`,
       );
     });
-    switches.forEach((button, i) =>
-      button.setAttribute('aria-pressed', String(i === selected)),
-    );
+    if (focusedSwitch) switches[selected].focus({ preventScroll: true });
     if (announce)
       status.textContent = `${cards[selected].dataset.projectName} selected. Activate the card to explore.`;
     clearTimeout(changing);
@@ -190,30 +200,45 @@ if (scene) {
   deck.addEventListener('pointercancel', () => {
     touch = null;
   });
-  // Trackpad horizontal gestures browse; vertical wheel events remain native.
   let wheelDistance = 0;
   let lastWheel = 0;
   let lastSwitch = -Infinity;
-  deck.addEventListener(
+  window.addEventListener(
     'wheel',
     (event) => {
       if (
+        leaving ||
         scene.dataset.view !== 'stack' ||
         event.ctrlKey ||
-        Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.3
+        event.metaKey ||
+        event.defaultPrevented ||
+        document.querySelector('.mobile-menu[open]')
       )
         return;
+      const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      // Leave room to reach the footer on short screens.
+      if (
+        !horizontal &&
+        document.documentElement.scrollHeight > innerHeight + 1 &&
+        !deck.contains(event.target as Node)
+      )
+        return;
+      event.preventDefault();
+      const unit =
+        event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1;
+      const delta = (horizontal ? event.deltaX : event.deltaY) * unit;
       const now = performance.now();
-      if (now - lastWheel > 180) wheelDistance = 0;
+      if (now - lastWheel > 160 || wheelDistance * delta < 0) wheelDistance = 0;
       lastWheel = now;
-      wheelDistance += event.deltaX * (event.deltaMode === 1 ? 16 : 1);
-      if (Math.abs(wheelDistance) > 60 && now - lastSwitch > 450) {
-        select(selected + (wheelDistance > 0 ? 1 : -1));
+      if (now - lastSwitch < 480) return;
+      wheelDistance += delta;
+      if (Math.abs(wheelDistance) >= 40) {
+        select(selected + Math.sign(wheelDistance));
         wheelDistance = 0;
         lastSwitch = now;
       }
     },
-    { passive: true },
+    { passive: false },
   );
   const restore = () => {
     leaving = false;

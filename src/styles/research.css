@@ -1,0 +1,402 @@
+.investigation {
+  --inside: #087856;
+  --outside: #c54624;
+  max-width: 1200px;
+  font-variant-numeric: tabular-nums;
+}
+.dark .investigation {
+  --inside: #5fe4ac;
+  --outside: #ff946e;
+}
+.investigation header {
+  text-align: center;
+}
+.investigation header p {
+  color: var(--muted);
+  font-size: clamp(18px, 2vw, 23px);
+  text-wrap: balance;
+}
+.investigation h1 {
+  font-size: clamp(37px, 5.1vw, 72px);
+  text-align: center;
+  text-wrap: balance;
+  margin: 26px 0 18px;
+}
+.investigation section {
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+  margin-top: 52px;
+}
+.investigation h2 {
+  font-size: clamp(28px, 3vw, 40px);
+}
+.investigation :is(.toolbar, .controls, figcaption) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.investigation .toolbar {
+  margin-bottom: 24px;
+  gap: 20px;
+}
+.investigation :is(.experiment, .results, .geometry) {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: clamp(26px, 5vw, 72px);
+  align-items: center;
+}
+.investigation :is(figure, .readout, .geometry > div) {
+  min-width: 0;
+}
+.investigation canvas {
+  width: 100%;
+  display: block;
+}
+#square {
+  height: auto;
+  border: 1px solid var(--muted);
+  background: var(--background);
+}
+#curve {
+  height: clamp(160px, 17vw, 240px);
+}
+#results {
+  height: 290px;
+}
+.investigation figcaption {
+  font-size: 15px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+.investigation figcaption span,
+.investigation dt,
+.investigation .note,
+.investigation caption {
+  color: var(--muted);
+  font-weight: 450;
+}
+.investigation .legend {
+  justify-content: center;
+  gap: 24px;
+}
+.legend span:before {
+  display: inline-block;
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--inside);
+  margin-right: 8px;
+}
+.legend span + span:before {
+  background: var(--outside);
+}
+.investigation dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.investigation dd {
+  font-size: clamp(22px, 3vw, 38px);
+  letter-spacing: -0.035em;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.investigation dl div:first-child dd,
+#worked {
+  color: var(--accent);
+}
+#run {
+  margin: 20px 0 4px;
+  font-weight: 600;
+}
+.investigation .reading h2,
+#original {
+  text-align: center;
+  width: 100%;
+}
+.investigation .reading {
+  max-width: none;
+  font-size: 18px;
+  line-height: 1.65;
+}
+.investigation .source .reading {
+  padding-top: 0;
+}
+.reading p,
+.investigation .geometry {
+  margin-block: 20px;
+}
+.investigation .geometry {
+  grid-template-columns: 1fr 2fr;
+  gap: 30px;
+}
+.investigation .katex-display {
+  overflow: auto hidden;
+  padding: 6px 0;
+  font-size: clamp(14px, 2vw, 19px);
+}
+.investigation .results {
+  grid-template-columns: 3fr 2fr;
+  margin-top: 28px;
+}
+.results figcaption:last-child {
+  justify-content: center;
+}
+.investigation table {
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+}
+.investigation caption {
+  text-align: left;
+  margin-bottom: 12px;
+}
+.investigation :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.investigation th:first-child {
+  text-align: left;
+}
+.reflection {
+  margin: 30px 0;
+}
+.reflection p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+@media (max-width: 800px) {
+  .investigation :is(.experiment, .results, .geometry) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .investigation .geometry svg {
+    width: 210px;
+    margin: auto;
+  }
+  .experiment > figure {
+    max-width: 370px;
+    width: 100%;
+    margin: auto;
+  }
+  .investigation .reading {
+    font-size: 17px;
+  }
+  .investigation section {
+    margin-top: 34px;
+    padding-top: 24px;
+  }
+  .investigation dl {
+    gap: 14px 6px;
+    font-size: 14px;
+  }
+  .investigation figcaption {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+.investigation :is(.note, #run, .reading > :not(h2)) {
+  max-width: 750px;
+  margin-inline: auto;
+}
+.investigation .note {
+  font-size: 18px;
+  line-height: 1.6;
+}
+.investigation .controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin: 22px auto 32px;
+  max-width: 940px;
+}
+.investigation .scales {
+  max-width: 520px;
+}
+.transport {
+  display: flex;
+  gap: 8px;
+}
+.transport button {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.transport svg {
+  width: 21px;
+  height: 21px;
+}
+.transport button:hover {
+  transform: scale(1.07);
+}
+#play {
+  background: var(--accent);
+  color: var(--background);
+}
+#play[aria-label='Pause'] .start,
+#play:not([aria-label='Pause']) .pause {
+  display: none;
+}
+.source details {
+  margin: 28px auto 0;
+
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  color: #e6edf3;
+  background: #171c25;
+  font:
+    14px/1.7 Consolas,
+    monospace;
+}
+.source summary {
+  padding: 16px 108px 16px 18px;
+  border-bottom: 1px solid #333b49;
+}
+.source summary:focus-visible {
+  outline-offset: -4px;
+  outline: #a2b6ff solid 2px;
+}
+#copy {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  padding: 0 10px;
+  min-height: 44px;
+  font:
+    600 14px Satoshi,
+    sans-serif;
+  color: #e6edf3;
+}
+#copy:hover {
+  background: #323a46;
+  border-radius: 8px;
+}
+#copied:not(:empty) {
+  display: block;
+  padding: 6px 18px;
+  color: #76e8ba;
+}
+.source pre {
+  padding-block: 18px;
+  --gutter: 4.8em;
+  counter-reset: line;
+  white-space: pre;
+  tab-size: 4;
+  font: inherit;
+}
+.source code {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+.source .line {
+  display: inline-block;
+  vertical-align: top;
+  min-height: 1.7em;
+  width: 100%;
+  position: relative;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0 14px 0 var(--gutter);
+}
+.source .line:hover {
+  background: #18202a;
+}
+.source .line:before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  text-align: right;
+  position: absolute;
+  left: 0;
+  width: var(--gutter);
+  padding-right: 1.6em;
+  color: #909eb1;
+  user-select: none;
+}
+@media (max-width: 960px) {
+  .investigation .controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    max-width: 490px;
+  }
+  .investigation .scales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 550px) {
+  .investigation .toolbar {
+    gap: 6px;
+  }
+  .investigation #live {
+    font-size: clamp(21px, 6vw, 28px);
+  }
+  .transport button {
+    width: 44px;
+    height: 44px;
+  }
+  .source details {
+    font-size: 12px;
+  }
+  .source summary {
+    padding-left: 10px;
+    padding-right: 82px;
+  }
+  .source pre {
+    --gutter: 3em;
+  }
+  .source .line:before {
+    padding-right: 1em;
+  }
+  #copy {
+    right: 3px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 961px) {
+  .simulation {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: clamp(36px, 5vw, 72px);
+    align-items: center;
+  }
+  .simulation .experiment {
+    display: contents;
+  }
+  .simulation .experiment > figure {
+    grid-column: 2;
+    grid-row: 1/5;
+  }
+  .simulation :is(.toolbar, .controls, .readout, #run) {
+    grid-column: 1;
+  }
+  .simulation .controls {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 12px;
+    margin: 0 0 24px;
+  }
+  .simulation .toolbar {
+    margin-bottom: 16px;
+  }
+  .simulation #run {
+    margin: 10px 0 0;
+  }
+  .simulation .note {
+    grid-column: 1/-1;
+    margin-top: 26px;
+  }
+  .simulation #curve {
+    height: clamp(150px, 14vw, 200px);
+  }
+}

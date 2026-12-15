@@ -1,12 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { pageUpdates } from '../data/updates';
+import { investigations } from '../data/research';
 export const prerender = true;
 export const GET: APIRoute = async () => {
   const pages = [
     '',
     'about',
     'projects',
+    'research',
+    ...investigations.map(({ slug }) => 'research/' + slug),
     'projects/glyph',
     'projects/arc',
     'projects/markup',

@@ -102,9 +102,9 @@ const geometry = async (width, height, view, safeArea = false) => {
       copy.right = Math.max(copy.right, rect(link).right);
     }
     const footer = rect(document.querySelector('.landing-footer'));
-    const cardRects = [...document.querySelectorAll('.project-card')].map(
-      (e) => ({ name: e.dataset.projectName, ...rect(e) }),
-    );
+    const cardRects = [
+      ...document.querySelectorAll('.project-card:not([data-offstage])'),
+    ].map((e) => ({ name: e.dataset.projectName, ...rect(e) }));
     const copyCardOverlap = cardRects
       .filter(
         (r) =>
@@ -161,7 +161,11 @@ const geometry = async (width, height, view, safeArea = false) => {
   });
   report.layouts.push({ width, height, view, safeArea, ...result });
   if (width === 430 && !safeArea) {
-    assert.equal(result.scrollHeight, height, `iPhone Pro Max ${view} fits at ${height}px`);
+    assert.equal(
+      result.scrollHeight,
+      height,
+      `iPhone Pro Max ${view} fits at ${height}px`,
+    );
   }
   assert.ok(
     result.scrollWidth <= result.viewportWidth,
@@ -289,7 +293,14 @@ try {
       'true',
     );
   }
-  await page.locator('[data-project-next]').click();
+  for (const id of ['glyph', 'portfolio', 'homelab', 'markup']) {
+    await page.locator('[data-project-next]').click();
+    assert.equal(
+      await page.locator('[data-depth="0"]').getAttribute('data-project-card'),
+      id,
+    );
+    assert.equal(await page.locator('.project-card:visible').count(), 3);
+  }
   assert.equal(
     await page
       .locator('[data-project-card="markup"]')
@@ -355,22 +366,21 @@ try {
       .getAttribute('data-depth'),
     '0',
   );
-  await page.mouse.wheel(0, 160);
-  await page.waitForTimeout(200);
-  assert.equal(
-    await page
-      .locator('[data-project-card="dispatch"]')
-      .getAttribute('data-depth'),
-    '0',
-  );
-  await page.mouse.wheel(-100, 0);
-  await page.waitForTimeout(950);
-  assert.equal(
-    await page
-      .locator('[data-project-card="markup"]')
-      .getAttribute('data-depth'),
-    '0',
-  );
+  await page.mouse.move(100, 200);
+  for (const [delta, id] of [
+    [160, 'waypoint'],
+    [-160, 'dispatch'],
+    [-160, 'markup'],
+  ]) {
+    await page.mouse.wheel(0, delta);
+    await page.waitForTimeout(650);
+    assert.equal(
+      await page.locator('[data-depth="0"]').getAttribute('data-project-card'),
+      id,
+    );
+    assert.equal(await page.locator('.project-card:visible').count(), 3);
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
+  }
   await setView('list');
   await page.locator('[data-project-next]').waitFor({ state: 'hidden' });
   assert.equal(await page.locator('[data-project-next]').isVisible(), false);
@@ -485,9 +495,9 @@ try {
   });
   const np = await noJS.newPage();
   await np.goto(base);
-  assert.equal(await np.locator('[data-project-card]').count(), 3);
+  assert.equal(await np.locator('[data-project-card]:visible').count(), 3);
   for (const href of await np
-    .locator('[data-project-card]')
+    .locator('[data-project-card]:visible')
     .evaluateAll((es) => es.map((e) => e.getAttribute('href'))))
     assert.ok((await context.request.get(base + href)).ok(), href);
   await noJS.close();

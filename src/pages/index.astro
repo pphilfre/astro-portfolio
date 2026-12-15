@@ -2,9 +2,8 @@
 export const prerender = true;
 import Layout from '../layouts/main.astro';
 import { Image } from 'astro:assets';
-import { projects as collection } from '../data/projects';
+import { projects } from '../data/projects';
 import '../styles/landing.css';
-const projects = collection.slice(0, 3);
 // The deck is limited by viewport height as well as width, especially on phones.
 const previewSizes = [
   '(max-width: 700px) min(76vw, 320px)',
@@ -98,6 +97,8 @@ const previewSizes = [
             data-project-card={project.id}
             data-project-name={project.name}
             data-depth={index}
+            data-offstage={index >= 3 || undefined}
+            inert={index >= 3}
             aria-label={`Open ${project.name} project`}
           >
             <div class="project-window">
@@ -174,9 +175,10 @@ const previewSizes = [
             <button
               type="button"
               data-project-switch={index}
+              hidden={index >= 3}
               aria-pressed={index === 0 ? 'true' : 'false'}
             >
-              {project.name}
+              {project.id === 'portfolio' ? 'Portfolio' : project.name}
             </button>
           ))}
         </div>

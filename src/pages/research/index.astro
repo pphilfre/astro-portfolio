@@ -1,0 +1,60 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/main.astro';
+import { investigations } from '../../data/research';
+---
+
+<Layout
+  title="Research & Explorations"
+  description="Independent mathematical and computational investigations by Freddie Philpot."
+>
+  <div class="wrap page">
+    <header class="page-heading">
+      <h1>Research &amp; Explorations</h1>
+      <p>Independent investigations in mathematics and computing.</p>
+    </header>
+    {investigations.map((item) => (
+      <a href={'/research/' + item.slug}>
+        <span>{item.subject}</span>
+        <div>
+          <h2>{item.title}</h2>
+          <p>{item.question}</p>
+        </div>
+        <span aria-hidden="true">↗</span>
+      </a>
+    ))}
+  </div>
+</Layout>
+<style>
+  a {
+    display: grid;
+    grid-template-columns: 1fr 2fr auto;
+    gap: 3vw;
+    padding-block: 36px;
+    border-block: 1px solid var(--line);
+  }
+  a + a {
+    border-top: 0;
+  }
+  span:first-child,
+  p {
+    color: var(--muted);
+  }
+  p {
+    margin-top: 18px;
+  }
+  span:last-child {
+    font-size: 32px;
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    a {
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+    }
+    div {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
+  }
+</style>

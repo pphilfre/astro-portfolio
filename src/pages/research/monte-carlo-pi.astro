@@ -1,0 +1,350 @@
+---
+export const prerender = true;
+import Segments from '../../components/Segments.astro';
+import Layout from '../../layouts/main.astro';
+import { Code } from 'astro:components';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import '../../styles/research.css';
+import { investigations } from '../../data/research';
+import { results, reflections } from '../../data/research/pi';
+import python from '../../data/research/monte-carlo.py?raw';
+const item = investigations.find((i) => i.slug === 'monte-carlo-pi')!;
+const notes = reflections.filter(([, , answer]) => answer.trim());
+const math = (tex: string) => katex.renderToString(tex, { displayMode: true });
+---
+
+<Layout title={item.title} description={item.question}>
+  <article class="wrap page investigation">
+    <header>
+      <a class="back-link" href="/research">
+        ← Research &amp; Explorations
+      </a>
+      <h1>{item.title}</h1>
+      <p>{item.question}</p>
+    </header>
+    <section class="simulation" aria-labelledby="live">
+      <div class="toolbar">
+        <h2 id="live">Live simulation</h2>
+        <div class="transport">
+          <button id="play" aria-label="Play" title="Play">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path class="start" d="M6 3 21 12 6 21Z" />
+              <path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+            </svg>
+          </button>
+          <button id="reset" aria-label="Reset" title="Reset">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="controls">
+        <Segments
+          id="target"
+          label="Number of points"
+          initial={10000}
+          options={results.map(([n]) => [n, n.toLocaleString('en-GB')])}
+        />
+        <Segments
+          id="speed"
+          label="Speed"
+          initial={1}
+          options={[0.25, 0.5, 1, 2, 5, 10].map((v) => [v, v + '×'])}
+        />
+      </div>
+      <div class="experiment">
+        <figure>
+          <canvas
+            id="square"
+            width="800"
+            height="800"
+            role="img"
+            aria-label="Random points in a unit square with a quarter circle centred at the bottom left"
+          ></canvas>
+          <figcaption class="legend">
+            <span>Inside</span>
+            <span>Outside</span>
+          </figcaption>
+        </figure>
+        <div class="readout">
+          <dl>
+            {[
+              'Estimated π',
+              'Percentage error',
+              'Total points',
+              'Points inside',
+            ].map((label, i) => (
+              <div>
+                <dt>{label}</dt>
+                <dd id={'stat' + i}>—</dd>
+              </div>
+            ))}
+          </dl>
+          <figure>
+            <figcaption>
+              Convergence <span>Dashed line · π ≈ 3.14159</span>
+            </figcaption>
+            <canvas
+              id="curve"
+              role="img"
+              aria-label="Running estimate of pi against number of points"
+            ></canvas>
+          </figure>
+        </div>
+      </div>
+      <p id="run" role="status"></p>
+      <p class="note">
+        Increasing the sample size adds points to the current experiment. Reset
+        starts a new experiment.
+      </p>
+    </section>
+    <section class="reading">
+      <h2>Estimating π</h2>
+      <div class="geometry">
+        <svg
+          viewBox="0 0 230 222"
+          role="img"
+          aria-label="A unit square with a shaded quarter disc and a right triangle from the origin to the point (x, y). Its hypotenuse is r."
+        >
+          <rect
+            x="26"
+            y="12"
+            width="180"
+            height="180"
+            stroke="currentColor"
+            fill="none"
+          />
+          <path
+            d="M26 192V12 A180 180 0 0 1 206 192Z"
+            fill="var(--soft-blue)"
+            stroke="var(--accent)"
+            stroke-width="1.6"
+          />
+          <path
+            d="M26 192L144 100V192Z M134 192v-10h10"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          />
+          <circle cx="144" cy="100" r="4" fill="var(--inside)" />
+          <g fill="currentColor" font-size="15">
+            <text x="10" y="208">
+              0
+            </text>
+            <text x="200" y="210">
+              1
+            </text>
+            <text x="10" y="18">
+              1
+            </text>
+            <text x="82" y="210">
+              x
+            </text>
+            <text x="152" y="152">
+              y
+            </text>
+            <text x="74" y="141">
+              r
+            </text>
+            <text x="116" y="88">
+              (x, y)
+            </text>
+          </g>
+        </svg>
+        <div>
+          <p>
+            I generated two random numbers, x and y, for each point. Both
+            coordinates are independent and uniformly distributed between 0 and
+            1. As the area of the square is 1 and the radius of the quarter
+            circle is also 1, the probability of a point falling within the
+            quarter circle is π/4.
+          </p>
+          <div
+            set:html={math(
+              'P(\\text{inside})=\\frac{\\pi/4}{1\\times1}=\\frac{\\pi}{4}',
+            )}
+          />
+        </div>
+      </div>
+      <p>
+        To determine whether a point was inside the quarter circle, I used
+        Pythagoras’ theorem to calculate the square of its distance from the
+        origin. This meant that I could compare the result directly with 1
+        without having to calculate a square root.
+      </p>
+      <div set:html={math('r^2=x^2+y^2<1')} />
+      <p>
+        I then divided the number of points inside the quarter circle, K, by the
+        total number of points, N. As this proportion approximates π/4,
+        multiplying it by 4 gives an estimate of π.
+      </p>
+      <div
+        set:html={math(
+          '\\frac{K}{N}\\approx\\frac{\\pi}{4}\\quad\\Rightarrow\\quad\\hat{\\pi}=4\\frac{K}{N}',
+        )}
+      />
+      <p>
+        For each experiment, I calculated the absolute difference between my
+        estimate and π. I divided this by π and multiplied by 100 to obtain the
+        percentage error.
+      </p>
+      <div
+        set:html={math(
+          'a=|\\hat{\\pi}-\\pi|\\qquad e=\\frac{a}{\\pi}\\times100\\%',
+        )}
+      />
+      <p id="worked"></p>
+    </section>
+    <section aria-labelledby="original">
+      <div class="toolbar">
+        <h2 id="original">Experimental results</h2>
+      </div>
+      <p class="note">
+        I repeated the experiment 100 times for each sample size in Python and
+        calculated the mean percentage error. The graph and table show my
+        original results. The simulation above generates its own set of points.
+      </p>
+      <div class="controls scales">
+        {['x', 'y'].map((axis) => (
+          <Segments
+            id={axis + 'scale'}
+            label={
+              axis === 'x' ? 'Sample size (x-axis)' : 'Mean error (y-axis)'
+            }
+            initial="log"
+            options={[
+              ['linear', 'Linear'],
+              ['log', 'Log'],
+            ]}
+          />
+        ))}
+      </div>
+      <div class="results">
+        <figure>
+          <figcaption>Mean percentage error (%)</figcaption>
+          <canvas
+            id="results"
+            role="img"
+            aria-label="Mean error falls as sample size increases. Exact values follow in the table."
+          ></canvas>
+          <figcaption>Sample size (N)</figcaption>
+        </figure>
+        <table>
+          <caption>100 experiments per sample size</caption>
+          <thead>
+            <tr>
+              <th scope="col">N</th>
+              <th scope="col">Mean error E</th>
+              <th scope="col">E√N</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map(([n, e]) => (
+              <tr>
+                <th scope="row">{n.toLocaleString('en-GB')}</th>
+                <td>{e}%</td>
+                <td>{(e * Math.sqrt(n)).toFixed(2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="reading">
+      <h2>Analysis</h2>
+      <p>
+        Increasing the sample size from 100 to 10,000 reduced the mean
+        percentage error from 4.22% to 0.43%. Although I had generated 100 times
+        as many points per experiment, the mean percentage error had only
+        decreased by a factor of approximately 10.
+      </p>
+      <p>
+        To investigate whether the mean percentage error, E, was inversely
+        proportional to the square root of the sample size, I calculated E√N for
+        each of the four sample sizes. For example, using the numerical value of
+        the percentage error for 1,000 points gives
+      </p>
+      <div set:html={math('1.39\\sqrt{1000}\\approx43.96')} />
+      <p>
+        The values of E√N ranged from 41.43 to 43.96. As these values are
+        approximately constant, the results suggest the following relationship,
+        where C is a constant.
+      </p>
+      <div set:html={math('E\\approx C N^{-1/2}')} />
+      <div set:html={math('\\log E\\approx\\log C-\\tfrac12\\log N')} />
+      <p>
+        Taking logarithms of both sides gives an equation of the form y = mx +
+        c. I would therefore expect a graph of log E against log N to have a
+        gradient of −0.5. Using the first and last values from my results gives
+        a gradient of approximately −0.503.
+      </p>
+      <p>
+        There is a distinction between the mean error and the error in any one
+        experiment. For example, if 79 of the first 100 points fall within the
+        quarter circle, the estimate of π is 3.16. If the next point also falls
+        inside, the estimate increases to approximately 3.168. Despite the
+        increase in sample size, the estimate is now further from π.
+      </p>
+      <p>
+        Each point has the same probability, p = π/4, of falling within the
+        quarter circle. As the points are independent, the number of points
+        inside follows a binomial distribution with variance Np(1 − p). The
+        standard deviation of the estimate is therefore
+      </p>
+      <div
+        set:html={math('\\sigma_{\\hat{\\pi}}=4\\sqrt{\\frac{p(1-p)}{N}}')}
+      />
+      <p>
+        This shows why the estimates tend to be more closely distributed around
+        π as the sample size increases. The standard deviation and the mean
+        percentage error measure different quantities, although both decrease at
+        approximately the same rate in this investigation.
+      </p>
+    </section>
+    <section class="source">
+      <div class="reading">
+        <h2>Python implementation</h2>
+        <p>
+          I used three nested loops to iterate through the sample sizes, repeat
+          each experiment 100 times and generate the individual points. I reset
+          the counter at the start of each experiment and created a new list of
+          errors for each sample size.
+        </p>
+      </div>
+      <details open>
+        <summary>monte-carlo.py</summary>
+        <button id="copy">Copy code</button>
+        <span role="status" id="copied"></span>
+        <Code
+          code={python.trimEnd()}
+          lang="python"
+          theme="github-dark-high-contrast"
+        />
+      </details>
+    </section>
+    {notes.length > 0 && (
+      <section class="reading">
+        <h2>Further observations</h2>
+        {notes.map(([heading, , answer]) => (
+          <div class="reflection">
+            <h3>{heading}</h3>
+            <p>{answer}</p>
+          </div>
+        ))}
+      </section>
+    )}
+  </article>
+</Layout>
+<script>
+  import '../../scripts/monte-carlo';
+</script>
