@@ -1,0 +1,265 @@
+---
+import { Code } from 'astro:components';
+import type { ShikiTransformer } from 'shiki';
+import { Copy, Download } from 'lucide-react';
+import Segments from './Segments.astro';
+import DecisionPill from './DecisionPill.astro';
+import {
+  modelLabels,
+  observations,
+  outcomeLabels,
+  outcomes,
+  runLabels,
+} from '../data/research/authorisation';
+import policy from '../data/research/aster-policy.txt?raw';
+import evaluator from '../data/research/aster-evaluator.py?raw';
+import policyFile from '../data/research/aster-policy.txt?url';
+import evaluatorFile from '../data/research/aster-evaluator.py?url';
+import observationFile from '../data/research/authorisation-observations.json?url';
+
+const files = [
+  {
+    id: 'policy',
+    tab: 'Frozen policy',
+    name: 'policy_v1.txt',
+    href: policyFile,
+    text: policy,
+  },
+  {
+    id: 'evaluator',
+    tab: 'Reference evaluator',
+    name: 'evaluator.py',
+    href: evaluatorFile,
+    text: evaluator,
+  },
+] as const;
+const policyTokens = policy
+  .trimEnd()
+  .split(/\b(ALLOW|DENY|INSUFFICIENT_INFORMATION)\b/);
+const decisionTokens: ShikiTransformer = {
+  span(node, _line, _column, _parent, token) {
+    const name = token.content.trim();
+    if (name === 'ALLOW' || name === 'DENY' || name === 'INSUFFICIENT') {
+      this.addClassToHast(node, 'decision-pill');
+      node.properties.dataDecision =
+        name === 'INSUFFICIENT' ? 'INSUFFICIENT_INFORMATION' : name;
+    }
+  },
+};
+---
+
+<div class="evidence-actions" data-evidence-fallback>
+  {files.map((file) => (
+    <a class="research-pill" href={file.href} download={file.name}>
+      {file.tab}
+    </a>
+  ))}
+  <a
+    class="research-pill"
+    href={observationFile}
+    download="aster-observations.json"
+  >
+    Download observations
+  </a>
+</div>
+<div class="evidence-actions" data-evidence-launchers hidden>
+  <button
+    class="research-pill"
+    type="button"
+    data-open-evidence="files"
+    aria-haspopup="dialog"
+    aria-controls="benchmark-evidence"
+  >
+    Source files
+  </button>
+  <button
+    class="research-pill"
+    type="button"
+    data-open-evidence="ledger"
+    aria-haspopup="dialog"
+    aria-controls="benchmark-evidence"
+  >
+    Browse {observations.length} observations
+  </button>
+</div>
+
+<dialog
+  id="benchmark-evidence"
+  class="evidence-sheet"
+  aria-labelledby="evidence-title"
+>
+  <header class="evidence-header">
+    <h2 id="evidence-title">Benchmark evidence</h2>
+    <form method="dialog">
+      <button
+        class="research-pill close-evidence"
+        type="submit"
+        aria-label="Close evidence"
+        autofocus
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </form>
+    <Segments
+      id="evidence-view"
+      label="Evidence view"
+      initial="files"
+      options={[
+        ['files', 'Source files'],
+        ['ledger', 'Recorded decisions'],
+      ]}
+    />
+  </header>
+
+  <div class="evidence-body" data-evidence-panel="files">
+    <Segments
+      id="evidence-file"
+      label="File"
+      initial="policy"
+      options={files.map(({ id, tab }) => [id, tab])}
+    />
+    <p class="copy-status" data-copy-status role="status"></p>
+    {files.map((file) => (
+      <div data-source-file={file.id} hidden={file.id !== 'policy'}>
+        <div class="evidence-file-toolbar">
+          <h3>{file.name}</h3>
+          <div class="evidence-actions">
+            <button
+              class="research-pill evidence-icon"
+              type="button"
+              data-copy-file={file.text}
+              aria-label={`Copy ${file.name}`}
+              title={`Copy ${file.name}`}
+            >
+              <Copy size={18} aria-hidden="true" />
+            </button>
+            <a
+              class="research-pill evidence-icon"
+              href={file.href}
+              download={file.name}
+              aria-label={`Download ${file.name}`}
+              title={`Download ${file.name}`}
+            >
+              <Download size={18} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        {file.id === 'policy' ? (
+          <pre class="policy-source"><code>{policyTokens.map((token) =>
+            token === 'ALLOW' || token === 'DENY' || token === 'INSUFFICIENT_INFORMATION'
+              ? <DecisionPill outcome={token} literal />
+              : token
+          )}</code></pre>
+        ) : (
+          <Code
+            code={file.text.trimEnd()}
+            lang="python"
+            themes={{
+              light: 'github-light',
+              dark: 'github-dark-high-contrast',
+            }}
+            transformers={[decisionTokens]}
+            wrap
+          />
+        )}
+      </div>
+    ))}
+  </div>
+
+  <div
+    class="evidence-body case-ledger"
+    id="case-ledger"
+    data-evidence-panel="ledger"
+    hidden
+  >
+    <div class="ledger-filters" data-ledger-filters>
+      <div>
+        <label for="ledger-model">Model</label>
+        <select id="ledger-model" data-ledger-model>
+          <option value="">All models</option>
+          {Object.entries(modelLabels).map(([id, label]) => (
+            <option value={id}>{label}</option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label for="ledger-outcome">Observed outcome</label>
+        <select id="ledger-outcome" data-ledger-outcome>
+          <option value="">All outcomes</option>
+          {outcomes.map((outcome) => (
+            <option value={outcome}>{outcomeLabels[outcome]}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+    <div class="ledger-toolbar">
+      <p data-ledger-count role="status"></p>
+      <div class="ledger-actions">
+        <button type="button" class="research-pill" data-ledger-prev>
+          Previous
+        </button>
+        <button type="button" class="research-pill" data-ledger-next>
+          Next
+        </button>
+        <a
+          class="research-pill evidence-icon"
+          href={observationFile}
+          download="aster-observations.json"
+          aria-label="Download all observations as JSON"
+          title="Download all observations as JSON"
+        >
+          <Download size={18} aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+    <div
+      class="ledger-scroll"
+      data-ledger-scroll
+      tabindex="0"
+      role="region"
+      aria-label="Recorded decisions table"
+    >
+      <table aria-label="Synthetic case outcomes">
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            <th scope="col">Run</th>
+            <th scope="col">Reference</th>
+            <th scope="col">Observed</th>
+          </tr>
+        </thead>
+        <tbody data-ledger-rows></tbody>
+      </table>
+      <p class="evidence-schema">
+        JSON fields in order: case ID, run, model, variant, reference, observed.
+      </p>
+    </div>
+    <template data-ledger-records>
+      <table>
+        <tbody>
+          {observations.map(
+            ({ caseId, run, model, variant, expected, observed }) => (
+              <tr data-model={model} data-outcome={observed}>
+                <th scope="row">{caseId}</th>
+                <td>
+                  {modelLabels[model]}
+                  <br />
+                  <span class="ledger-run">
+                    {runLabels[run]}
+                    {run === 'prose' && ` ${variant}`}
+                  </span>
+                </td>
+                <td>
+                  <DecisionPill outcome={expected} compact />
+                </td>
+                <td>
+                  <DecisionPill outcome={observed} compact />
+                </td>
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+    </template>
+  </div>
+</dialog>

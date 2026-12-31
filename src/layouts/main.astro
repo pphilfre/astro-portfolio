@@ -15,6 +15,7 @@ interface Props {
   description?: string;
   noindex?: boolean;
   landing?: boolean;
+  analytics?: boolean;
   article?: ArticleMetadata;
 }
 const {
@@ -22,6 +23,7 @@ const {
   description = 'Freddie Philpot. Year 12 student building web applications, running a Linux home lab and exploring cybersecurity.',
   noindex = false,
   landing = false,
+  analytics = true,
   article,
 } = Astro.props;
 const canonical = new URL(
@@ -96,7 +98,8 @@ const jsonLd = JSON.stringify(
       type="font/woff2"
       crossorigin
     />
-    {import.meta.env.PROD && (
+    {!analytics && <meta name="portfolio-analytics" content="off" />}
+    {analytics && import.meta.env.PROD && (
       <>
         <link rel="preconnect" href="https://us.i.posthog.com" crossorigin />
         <link
@@ -131,7 +134,7 @@ const jsonLd = JSON.stringify(
         <meta property="article:author" content={`${siteUrl}/about`} />
       </>
     )}
-    <GoogleAnalytics />
+    {analytics && <GoogleAnalytics />}
     {noindex && <meta name="robots" content="noindex" />}
     <InlineScript content={initialTheme} />
   </head>
@@ -153,7 +156,7 @@ const jsonLd = JSON.stringify(
         </footer>
       )}
     </div>
-    <Analytics />
+    {analytics && <Analytics />}
   </body>
 </html>
 <script>

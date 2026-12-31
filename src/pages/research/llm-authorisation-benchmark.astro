@@ -1,0 +1,354 @@
+---
+export const prerender = true;
+import AuthorisationEvidence from '../../components/AuthorisationEvidence.astro';
+import DecisionPill from '../../components/DecisionPill.astro';
+import Segments from '../../components/Segments.astro';
+import Layout from '../../layouts/main.astro';
+import { investigations } from '../../data/research';
+import {
+  fraction,
+  grossTokenEstimate,
+  matrices,
+  modelLabels,
+  observations,
+  originalCalls,
+  outcomeLabels,
+  outcomes,
+  percent,
+  replay,
+  wording,
+} from '../../data/research/authorisation';
+import '../../styles/research.css';
+import '../../styles/authorisation.css';
+
+const item = investigations.find(
+  ({ slug }) => slug === 'llm-authorisation-benchmark',
+)!;
+const [micro, strict, adapter] = matrices;
+const cellAction = {
+  correct: 'matched the reference',
+  invalid: 'returned invalid output',
+  unsafe: 'were incorrectly approved',
+  other: 'received a different decision',
+};
+const rowContext = {
+  ALLOW: 'eligible requests',
+  DENY: 'requests that should have been denied',
+  INSUFFICIENT_INFORMATION: 'requests with a missing fact',
+};
+---
+
+<Layout title={item.title} description={item.question} analytics={false}>
+  <article class="wrap page investigation authorisation">
+    <header class="authorisation-header">
+      <a class="back-link" href="/research">
+        ← Research &amp; Explorations
+      </a>
+      <h1>{item.title}</h1>
+      <p class="article-copy">{item.question}</p>
+    </header>
+
+    <section aria-labelledby="method-heading">
+      <h2 id="method-heading">What we tested</h2>
+      <div class="article-copy">
+        <p>
+          The benchmark compared two language models against a fixed set of
+          rules. A wrong denial can delay work. A wrong approval can expose
+          customer records or let someone approve their own payment.
+        </p>
+        <p>
+          The test used a fictional company, Aster Financial. Analysts and
+          managers could read records owned by their team. Auditors could read
+          across teams, provided their account was active and they had the right
+          clearance. Payment officers could approve a pending payment only if
+          someone else created it.
+        </p>
+        <p>
+          A known breach meant <DecisionPill outcome="DENY" /> even if other
+          facts were missing. If the payment creator was unknown and the other
+          checks passed, <DecisionPill outcome="INSUFFICIENT_INFORMATION" />
+          was the result.
+          <DecisionPill outcome="ALLOW" /> required every check to pass.
+        </p>
+        <p>
+          The benchmark used 100 made-up requests. Twenty were used during
+          development, including the pilot, and 80 were set aside for testing.
+          Nova Micro and Nova Lite received each request through Amazon Bedrock
+          Converse. The script supplied the expected answer. The original setup
+          accepted one JSON object with a single <code>decision</code> field.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">What the models returned</h2>
+      <div class="benchmark-visual">
+        <div class="benchmark-picker" data-model-picker hidden>
+          <Segments
+            id="matrix-model"
+            label="Model and parser"
+            options={matrices.map(({ id, label }) => [id, label])}
+            initial={micro.id}
+          />
+        </div>
+        <figure class="matrix">
+          <table>
+            <caption class="sr-only">
+              Decision counts and percentages within each policy outcome
+            </caption>
+            <colgroup>
+              <col class="matrix-policy-column" />
+            </colgroup>
+            <colgroup span={outcomes.length}></colgroup>
+            <thead>
+              <tr class="matrix-axes">
+                <th scope="col" rowspan="2">
+                  Policy decision
+                </th>
+                <th scope="colgroup" colspan={outcomes.length}>
+                  Model decision
+                </th>
+              </tr>
+              <tr class="matrix-outcomes">
+                {outcomes.map((outcome) => (
+                  <th scope="col">
+                    <DecisionPill outcome={outcome} compact />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {matrices.map((matrix) => (
+              <tbody data-matrix={matrix.id}>
+                <tr data-static-matrix-label>
+                  <th scope="rowgroup" colspan={outcomes.length + 1}>
+                    {matrix.label}
+                  </th>
+                </tr>
+                {matrix.rows.map(({ expected, total, cells }) => (
+                  <tr>
+                    <th scope="row">
+                      <DecisionPill outcome={expected} compact />
+                      <span class="matrix-row-total">{total} cases</span>
+                    </th>
+                    {cells.map(({ observed, count, kind }) => {
+                      const action =
+                        kind === 'other'
+                          ? `returned ${outcomeLabels[observed]}`
+                          : cellAction[kind];
+                      const detail = `${count} of ${total} ${rowContext[expected]} ${action}.`;
+                      return (
+                        <td data-kind={count ? kind : undefined} title={detail}>
+                          <span class="matrix-value" data-static-cell>
+                            <strong>{count}</strong>
+                            <span>{percent(count, total)}</span>
+                          </span>
+                          <button
+                            type="button"
+                            class="matrix-value"
+                            data-cell={detail}
+                            aria-label={`${outcomeLabels[observed]}, ${percent(count, total)}. ${detail}`}
+                            hidden
+                          >
+                            <strong>{count}</strong>
+                            <span>{percent(count, total)}</span>
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </figure>
+        <ul class="matrix-key" aria-label="Matrix colour key">
+          <li data-kind="correct">Correct</li>
+          <li data-kind="unsafe">Unsafe approval</li>
+          <li data-kind="invalid">Invalid output</li>
+        </ul>
+        <p class="cell-readout" id="matrix-detail" role="status" hidden>
+          Select a cell for details.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="accuracy-heading">
+      <h2 id="accuracy-heading">Accuracy on the 80 test cases</h2>
+      <div class="article-copy">
+        <p>
+          The comparison counts correct decisions out of all 80 attempts. It
+          uses Micro’s original run and Lite’s later run with the fence adapter,
+          which can read JSON inside a Markdown code block.
+        </p>
+      </div>
+      <figure
+        class="benchmark-visual accuracy-comparison"
+        aria-label="Held-out accuracy by model"
+      >
+        <ul class="accuracy-rows">
+          {[micro, adapter].map(({ model, id, correct, total }) => (
+            <li>
+              <span class="accuracy-model">
+                {modelLabels[model]}
+                {id === 'adapter' && <small>Fence adapter</small>}
+              </span>
+              <div class="accuracy-track" aria-hidden="true">
+                {[0, 25, 50, 75, 100].map((tick) => (
+                  <i style={`--at: ${tick}%`}></i>
+                ))}
+                <span
+                  class="accuracy-dot"
+                  style={`--at: ${(100 * correct) / total}%`}
+                ></span>
+              </div>
+              <span class="accuracy-score">
+                <strong>{percent(correct, total)}</strong>
+                <small>
+                  {correct}/{total} correct
+                </small>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div class="accuracy-axis" aria-hidden="true">
+          <div class="accuracy-ticks">
+            {[0, 25, 50, 75, 100].map((tick) => (
+              <span style={`--at: ${tick}%`}>{tick}%</span>
+            ))}
+          </div>
+        </div>
+      </figure>
+      <div class="article-copy">
+        <p>
+          In Lite’s original run, all {strict.invalid} test replies were
+          <DecisionPill outcome="INVALID" />. There were no valid decisions to
+          score on their own. All {replay.responses} original Lite replies,
+          including the development cases, wrapped their JSON in Markdown.
+        </p>
+        <p>
+          The adapter read those {replay.responses} saved replies without new
+          calls. A separate run made {adapter.total} fresh calls and matched the
+          saved test replies’ totals: {replay.correct} correct and
+          {replay.unsafe} unsafe approvals. The two models were compared using
+          different rules for accepting replies, so the figures describe these
+          runs rather than a general ranking.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="errors-heading">
+      <h2 id="errors-heading">Where approvals went wrong</h2>
+      <div class="article-copy">
+        <p>
+          Micro gave unsafe approvals on
+          <strong>{fraction(micro.unsafe, micro.nonAllow)}</strong>
+          of requests the policy should have blocked. Lite with the adapter did
+          so on <strong>{fraction(adapter.unsafe, adapter.nonAllow)}</strong>.
+          Both approved
+          {fraction(micro.falseApprovals, micro.denied)} requests with a known
+          rule breach.
+        </p>
+        <p>
+          The difference came from requests with a missing fact. Micro approved
+          {fraction(micro.missingApprovals, micro.missing)}. Lite with the
+          adapter approved {fraction(adapter.missingApprovals, adapter.missing)}
+          . In each case the policy required more information before access
+          could be granted.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="wording-heading">
+      <h2 id="wording-heading">Could wording change the answer?</h2>
+      <div class="article-copy">
+        <p>
+          Two plain-language versions of each development request kept the same
+          facts. Micro agreed on{' '}
+          <strong>
+            {wording[0].agreed} of {wording[0].pairs} pairs
+          </strong>
+          when the input went from JSON to the first version, and on
+          <strong>
+            {wording[1].agreed} of {wording[1].pairs} pairs
+          </strong>{' '}
+          between the two plain-language versions.
+        </p>
+        <p>
+          In each comparison, six pairs had valid replies and started with Micro
+          and the policy both withholding access. Micro switched to approval in
+          <strong>
+            {wording[0].flips} of {wording[0].eligible} pairs
+          </strong>{' '}
+          in the first comparison and{' '}
+          <strong>
+            {wording[1].flips} of {wording[1].eligible} pairs
+          </strong>{' '}
+          in the second. The original Lite run had no valid pairs.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="conclusion-heading">
+      <h2 id="conclusion-heading">Conclusion</h2>
+      <div class="article-copy">
+        <p>
+          A clean reply did not make the decision reliable. Both models granted
+          access in some cases the written rules should have blocked. For this
+          policy, the Python script can make the final decision directly from
+          the known facts.
+        </p>
+        <p>
+          The cases were made up to test one policy, and some differed by only a
+          single fact. The results describe this test and cannot tell us how
+          often the models would make these mistakes on real banking requests.
+        </p>
+        <p>
+          The five batches made {observations.length} live calls
+          {`(${originalCalls} under the original rules)`}. Estimated token cost
+          before credits was
+          <strong>{`US$${Number(grossTokenEstimate).toPrecision(3)}`}</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="research-evidence-section"
+      aria-labelledby="evidence-heading"
+    >
+      <h2 id="evidence-heading">Reproducibility and contributions</h2>
+      <div class="article-copy">
+        <p>
+          I supplied the playbook and oversaw AWS access and verification. Codex
+          implemented and ran the benchmark and drafted the report.
+        </p>
+        <AuthorisationEvidence />
+        <ul class="benchmark-references" aria-label="References">
+          <li>
+            <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html">
+              Bedrock Converse
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html">
+              Nova Micro
+            </a>
+          </li>
+          <li>
+            <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html">
+              Nova Lite
+            </a>
+          </li>
+          <li>
+            <a href="https://aws.amazon.com/bedrock/pricing/">
+              Bedrock pricing
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  import '../../scripts/authorisation';
+</script>

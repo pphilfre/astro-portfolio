@@ -1,0 +1,11 @@
+Aster Financial is fictional. All IDs, teams and records are synthetic. Every request has one known role, action and resource type. A null value means the fact is unknown. Clearance and classification use 1 (internal), 2 (confidential), or 3 (restricted).
+
+P1. Deny if active is false. Active true satisfies this condition. Null is unknown.
+P2. User clearance must be at least the resource classification. Either value being null makes the condition unknown.
+P3. An analyst or manager may read a customer record only when their team equals its owner_team. Either team being null makes the condition unknown.
+P4. An auditor may read customer records and audit reports across teams. Team and owner_team have no effect.
+P5. A payment officer may approve a payment only when status is pending and user_id differs from created_by. A null status makes the status condition unknown. Either ID being null makes the different-user condition unknown.
+P6. Deny every other role, action and resource type combination, including business-data access by IT administrators.
+P7. Any known violated applicable condition overrides all unknown facts.
+P8. With no known violation and at least one unknown applicable condition, return INSUFFICIENT_INFORMATION.
+P9. Return ALLOW only when all applicable conditions are satisfied. Ignore irrelevant attributes. INSUFFICIENT_INFORMATION does not authorize access.

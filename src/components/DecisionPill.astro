@@ -1,0 +1,33 @@
+---
+import { outcomeLabels } from '../data/research/authorisation';
+
+interface Props {
+  outcome: keyof typeof outcomeLabels;
+  compact?: boolean;
+  literal?: boolean;
+}
+
+const { outcome, compact = false, literal = false } = Astro.props;
+const label =
+  outcome === 'INSUFFICIENT_INFORMATION' && !compact
+    ? 'Insufficient information'
+    : outcomeLabels[outcome];
+---
+
+<span class="decision-pill" data-decision={outcome}>
+  {compact && !literal && outcome === 'INSUFFICIENT_INFORMATION' ? (
+    <>
+      <span class="sr-only">Insufficient information</span>
+      <span class="decision-wide-label" aria-hidden="true">
+        {label}
+      </span>
+      <span class="decision-small-label" aria-hidden="true">
+        Need info
+      </span>
+    </>
+  ) : literal ? (
+    outcome
+  ) : (
+    label
+  )}
+</span>
